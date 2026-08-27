@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 10 Art Annotation Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4338ca', // Deeper indigo
+                        secondary: '#db2777', // Deeper pink
+                        accent: '#059669', // Deeper emerald
+                        warning: '#d97706', // Amber for F tag
+                        background: '#f1f5f9', // Lighter slate for better contrast
+                        card: '#ffffff'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        
+        .mermaid-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        /* Styling for Mermaid nodes to make them look clickable/hoverable */
+        .node rect, .node circle, .node ellipse, .node polygon, .node path {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .node:hover rect, .node:hover circle, .node:hover ellipse, .node:hover polygon, .node:hover path {
+            filter: brightness(0.9);
+            stroke-width: 3px !important;
+        }
+
+        #flowchart-tooltip {
+            position: absolute;
+            background: #1e293b;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            max-width: 300px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 50;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        #flowchart-tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip-title {
+            font-weight: 700;
+            color: #818cf8;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #475569;
+            padding-bottom: 0.25rem;
+        }
+        
+        .tooltip-example {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .term-tooltip {
+            position: relative;
+            cursor: help;
+            border-bottom: 2px dotted #4338ca;
+            color: #4338ca;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        
+        .term-tooltip:hover {
+            color: #312e81;
+            border-bottom-style: solid;
+        }
+
+        .term-tooltip::after {
+            content: attr(data-description);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            white-space: normal;
+            width: max-content;
+            max-width: 250px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+            z-index: 10;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+            font-weight: normal;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .term-tooltip::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px;
+            border-style: solid;
+            border-color: #1e293b transparent transparent transparent;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .term-tooltip:hover::after,
+        .term-tooltip:hover::before {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Mobile adjustments for tooltips */
+        @media (max-width: 640px) {
+            .term-tooltip:hover::after {
+                width: 220px;
+                left: 0;
+                transform: translateX(-10%);
+            }
+            .term-tooltip:hover::before {
+                left: 20px;
+            }
+        }
+        
+        /* Custom Tag Badges */
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2);
+        }
+        .tag-vq { background-color: #4338ca; }
+        .tag-s { background-color: #db2777; }
+        .tag-t { background-color: #059669; }
+        .tag-f { background-color: #d97706; }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-12">
+
+    <header class="bg-gradient-to-r from-primary to-indigo-800 text-white py-16 px-6 shadow-xl mb-12">
+        <div class="max-w-5xl mx-auto">
+            <div class="inline-block bg-indigo-900/50 text-indigo-100 font-semibold px-4 py-1.5 rounded-full mb-6 text-sm tracking-wide border border-indigo-400/30">
+                Year 10 Visual Arts
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight leading-tight">
+                How to Annotate <br class="hidden md:block"/>an Artwork
+            </h1>
+            <p class="text-xl md:text-2xl text-indigo-100 max-w-3xl leading-relaxed font-light">
+                A simple guide to making your artwork analysis clear and detailed. Follow the steps, use the tags, and practice writing strong notes around your sketches.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6">
+
+        <section class="mb-16 bg-white p-8 rounded-2xl shadow-md border border-slate-100">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                The Setup
+            </h2>
+            <div class="prose prose-lg text-slate-600 max-w-none">
+                <ul class="list-none space-y-4 font-medium text-lg m-0 p-0">
+                    <li class="flex items-center gap-3">🖼️ <span><strong>Place your artwork</strong> in the middle of a blank page.</span></li>
+                    <li class="flex items-center gap-3">⬜ <span><strong>Leave plenty of space</strong> around the edges.</span></li>
+                    <li class="flex items-center gap-3">↗️ <span><strong>Draw clear arrows</strong> from the details in the artwork to your notes.</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-indigo-100 p-3 rounded-xl text-primary shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">The 3-Step Process</h2>
+            </div>
+            <p class="text-slate-600 mb-6 text-lg">Follow this path every time you look at a new artwork. <strong class="text-primary">Hover your mouse (or tap) on any box below</strong> to see simple explanations and examples based on Peter Booth's <em>Painting</em> (1977).</p>
+            
+            <div class="mermaid-container">
+                <div id="flowchart-tooltip"></div>
+                <div class="mermaid">
+                    flowchart TD
+                        %% Styles setup to look like buttons
+                        classDef stepLabel fill:none,stroke:none,color:#1e293b,font-size:24px,font-weight:bold;
+                        
+                        classDef box1 fill:#f8fafc,stroke:#94a3b8,stroke-width:2px,color:#334155,rx:10,ry:10,font-weight:bold;
+                        
+                        classDef tagVQ fill:#eef2ff,stroke:#4338ca,stroke-width:2px,color:#312e81,rx:10,ry:10,font-weight:bold;
+                        classDef tagS fill:#fdf2f8,stroke:#db2777,stroke-width:2px,color:#831843,rx:10,ry:10,font-weight:bold;
+                        classDef tagT fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b,rx:10,ry:10,font-weight:bold;
+                        classDef tagF fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#78350f,rx:10,ry:10,font-weight:bold;
+                        
+                        classDef final fill:#1e293b,stroke:#000,stroke-width:2px,color:#fff,font-weight:bold,rx:15,ry:15;
+
+                        %% STEP 1
+                        L1[STEP 1: What to Look At]:::stepLabel
+                        
+                        O1["👁️ Subject Matter<br/>(What is it?)"]:::box1
+                        O2["🖼️ Composition<br/>(Where is it placed?)"]:::box1
+                        O3["🎯 Focal Points<br/>(What grabs your eye?)"]:::box1
+
+                        L1 --- O1 & O2 & O3
+
+                        %% Invisible link to force layout
+                        O2 ~~~ L2
+
+                        %% STEP 2
+                        L2[STEP 2: What to Consider & Tag]:::stepLabel
+                        
+                        O1 & O2 & O3 --> L2
+
+                        C1["🎨 Visual Qualities (VQ)"]:::tagVQ
+                        C2["💭 Symbols & Ideas (S)"]:::tagS
+                        C3["🖌️ Techniques & Media (T)"]:::tagT
+                        C4["🌍 Style & Context (F)"]:::tagF
+
+                        L2 --- C1 & C2 & C3 & C4
+
+                        %% Invisible link
+                        C2 ~~~ L3
+                        C3 ~~~ L3
+
+                        %% STEP 3
+                        L3[STEP 3: Write it Down]:::stepLabel
+                        
+                        C1 & C2 & C3 & C4 --> L3
+
+                        W1["↗️ Draw arrow to detail"]:::box1
+                        W2["✍️ Write describing sentence"]:::box1
+                        W3["🏷️ Add (Tag) at the end"]:::final
+
+                        L3 --- W1 --> W2 --> W3
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-20">
+            <div class="col-span-full mb-8 text-center">
+                <h2 class="text-3xl font-extrabold text-slate-800 inline-block relative">
+                    The 4 Tags Explained
+                    <div class="absolute -bottom-3 left-1/4 right-1/4 h-1 bg-indigo-200 rounded"></div>
+                </h2>
+                <p class="text-slate-600 mt-6 text-lg max-w-2xl mx-auto">Every note you write next to your drawing must end with one of these four tags. This proves you know exactly what kind of analysis you are doing.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- VQ Tag Card -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-3 bg-primary w-full"></div>
+                    <div class="p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="tag-badge tag-vq">VQ</span>
+                            <h3 class="text-2xl font-bold text-slate-800">🎨 Visual Qualities</h3>
+                        </div>
+                        <p class="text-slate-600 mb-6 font-medium">How the basic building blocks of art look and work together.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-primary mb-2 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                    What to look for:
+                                </h4>
+                                <ul class="list-disc list-outside ml-6 space-y-1.5 text-slate-700">
+                                    <li><strong>Art Elements:</strong> Lines, shapes, colors, dark/light tones, textures.</li>
+                                    <li><strong>Design Principles:</strong> Contrast, balance, focal points.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-xl mt-4">
+                                <p class="text-sm text-indigo-900 italic">"The hot orange, yellow and reds <strong>contrast</strong> with the <strong>dark tones</strong> of the city and landscape. <strong class="font-bold">(VQ)</strong>"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S Tag Card -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-3 bg-secondary w-full"></div>
+                    <div class="p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="tag-badge tag-s">S</span>
+                            <h3 class="text-2xl font-bold text-slate-800">💭 Symbols & Ideas</h3>
+                        </div>
+                        <p class="text-slate-600 mb-6 font-medium">Hidden meanings and the feelings or messages the artist is trying to share.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-secondary mb-2 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                    What to look for:
+                                </h4>
+                                <ul class="list-disc list-outside ml-6 space-y-1.5 text-slate-700">
+                                    <li>Objects that represent something else (e.g., a dog = a guardian).</li>
+                                    <li>Colors that create a specific mood or emotion (e.g., red = destruction).</li>
+                                </ul>
+                            </div>
+                            <div class="bg-pink-50 p-4 rounded-xl mt-4">
+                                <p class="text-sm text-pink-900 italic">"The flames could represent the self-destruction of humankind and greed. <strong class="font-bold">(S)</strong>"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- T Tag Card -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-3 bg-accent w-full"></div>
+                    <div class="p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="tag-badge tag-t">T</span>
+                            <h3 class="text-2xl font-bold text-slate-800">🖌️ Techniques & Media</h3>
+                        </div>
+                        <p class="text-slate-600 mb-6 font-medium">The physical stuff the art is made of and how the artist used it.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-accent mb-2 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                    What to look for:
+                                </h4>
+                                <ul class="list-disc list-outside ml-6 space-y-1.5 text-slate-700">
+                                    <li><strong>Media:</strong> Paint, charcoal, pencil, canvas.</li>
+                                    <li><strong>Technique:</strong> Thick paint (impasto), messy brushstrokes, neat lines.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-xl mt-4">
+                                <p class="text-sm text-emerald-900 italic">"The impasto texture is created using a palette knife and broad brushstrokes. <strong class="font-bold">(T)</strong>"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- F Tag Card -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="h-3 bg-warning w-full"></div>
+                    <div class="p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="tag-badge tag-f">F</span>
+                            <h3 class="text-2xl font-bold text-slate-800">🌍 Style, Subject & Context</h3>
+                        </div>
+                        <p class="text-slate-600 mb-6 font-medium">The bigger picture: what exactly is drawn and what inspired it.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-bold text-warning mb-2 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                    What to look for:
+                                </h4>
+                                <ul class="list-disc list-outside ml-6 space-y-1.5 text-slate-700">
+                                    <li><strong>Subject Matter:</strong> What literally is it? (A city, a man, a path).</li>
+                                    <li><strong>Background:</strong> The artist's life, history, or art styles (like Surrealism).</li>
+                                </ul>
+                            </div>
+                            <div class="bg-amber-50 p-4 rounded-xl mt-4">
+                                <p class="text-sm text-amber-900 italic">"The path leads the eye back to the city, establishing a relationship between the figure and the city. <strong class="font-bold">(F)</strong>"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="bg-slate-800 text-slate-200 p-8 md:p-10 rounded-3xl shadow-2xl relative overflow-hidden">
+            <!-- Decorative background element -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-indigo-500/10 blur-3xl"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center gap-4 mb-2">
+                    <span class="tag-badge tag-vq text-sm w-10 h-10">VQ</span>
+                    <h2 class="text-3xl font-bold text-white">The Building Blocks</h2>
+                </div>
+                <p class="mb-10 text-slate-400 text-lg">Hover over these simple definitions if you forget what a word means while writing your Visual Quality notes.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    
+                    <!-- Art Elements -->
+                    <div class="bg-slate-700/50 p-6 rounded-2xl border border-slate-600/50">
+                        <h4 class="text-xl font-bold text-indigo-300 mb-6 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
+                            Art Elements (The Ingredients)
+                        </h4>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="A mark made on a surface. Can be thick, thin, straight, or curved.">Line</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="A flat area, like a circle, square, or a leafy organic blob.">Shape</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="A 3D object that looks like it has volume (like a shaded sphere).">Form</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="What you see when light bounces off objects. E.g., red, blue, dull, bright.">Color</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="How light or dark something is.">Tone / Value</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="How something feels or looks like it feels (smooth, rough, bumpy).">Texture</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-indigo-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="The area around things, or making things look close or far away.">Space</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Design Principles -->
+                    <div class="bg-slate-700/50 p-6 rounded-2xl border border-slate-600/50">
+                        <h4 class="text-xl font-bold text-pink-300 mb-6 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" /></svg>
+                            Design Principles (How they are mixed)
+                        </h4>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="How visual 'weight' is spread out. Is it even on both sides, or lopsided?">Balance</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="Putting opposites next to each other to make them pop (like very bright next to very dark).">Contrast</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="The part of the artwork that grabs your attention first.">Focal Point</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="How the artist makes your eyes travel around the picture.">Movement</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="Repeating shapes, lines, or colors over and over.">Pattern</span>
+                            <span class="term-tooltip bg-slate-800 px-4 py-2 rounded-lg text-pink-100 hover:bg-slate-600 border border-slate-600 transition-colors" data-description="How big or small things are compared to everything else.">Scale</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-10 text-slate-500 font-medium mt-16 border-t border-slate-200">
+        <p>Created for Year 10 Visual Arts Students</p>
+    </footer>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#ffffff',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#94a3b8',
+                lineColor: '#cbd5e1',
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '16px'
+            },
+            flowchart: {
+                curve: 'basis', // Smooth curves
+                nodeSpacing: 50,
+                rankSpacing: 50
+            }
+        });
+
+        // Tooltip data dictionary matching Mermaid node IDs
+        const tooltipData = {
+            'O1': {
+                title: 'Subject Matter',
+                text: 'Literally what is drawn in the picture.',
+                example: 'Example: "I can see a man, a white dog, and a burning city."'
+            },
+            'O2': {
+                title: 'Composition & Layout',
+                text: 'Where things are placed on the page.',
+                example: 'Example: "The man is in the foreground, right in the center."'
+            },
+            'O3': {
+                title: 'Focal Points',
+                text: 'The first thing that grabs your attention.',
+                example: 'Example: "My eyes go straight to the bright red sun and the man\'s red eyes."'
+            },
+            'C1': {
+                title: 'Visual Qualities (VQ)',
+                text: 'How elements (color, tone) and principles (contrast) work.',
+                example: 'Example: "The hot orange colours contrast heavily against the dark black sky. (VQ)"'
+            },
+            'C2': {
+                title: 'Symbols & Ideas (S)',
+                text: 'Hidden meanings or feelings shown.',
+                example: 'Example: "The flames represent destruction and greed. (S)"'
+            },
+            'C3': {
+                title: 'Techniques & Media (T)',
+                text: 'What materials were used and how they were applied.',
+                example: 'Example: "Thick, messy paint (impasto) was applied with a palette knife. (T)"'
+            },
+            'C4': {
+                title: 'Style & Context (F)',
+                text: 'The background story, history, or literal description.',
+                example: 'Example: "The dark city relates to the artist\'s childhood growing up near coal mines. (F)"'
+            },
+            'W1': {
+                title: 'Draw Arrows',
+                text: 'Always connect your writing to the specific part of the artwork you are looking at.',
+                example: 'Draw a line directly from your note to the dog in the picture.'
+            },
+            'W2': {
+                title: 'Describing Sentences',
+                text: 'Write full, clear sentences explaining what you see or think.',
+                example: 'Don\'t just write "red eyes". Write: "A man with red eyes creates a strong focal point."'
+            },
+            'W3': {
+                title: 'Add the Tag',
+                text: 'Always finish your sentence with the correct bracketed letter.',
+                example: '"...reflects the burning sky. (S)"'
+            }
+        };
+
+        // Wait for Mermaid to render, then attach events
+        setTimeout(() => {
+            const tooltip = document.getElementById('flowchart-tooltip');
+            const nodes = document.querySelectorAll('.mermaid .node');
+            
+            nodes.forEach(node => {
+                // Get the ID from the class string (Mermaid adds IDs like 'node-O1-xyz')
+                const classList = Array.from(node.classList);
+                // The actual node ID defined in mermaid usually appears as the text content's nearest ID or we map by class
+                // A simpler way: we know the node IDs we assigned (O1, C1 etc) are often embedded in the ID property
+                const nodeId = node.id.split('-')[1]; 
+                
+                if(tooltipData[nodeId]) {
+                    node.addEventListener('mouseenter', (e) => {
+                        const data = tooltipData[nodeId];
+                        tooltip.innerHTML = `
+                            <div class="tooltip-title">${data.title}</div>
+                            <div>${data.text}</div>
+                            <div class="tooltip-example">${data.example}</div>
+                        `;
+                        tooltip.classList.add('visible');
+                        
+                        // Position tooltip
+                        const rect = node.getBoundingClientRect();
+                        const containerRect = document.querySelector('.mermaid-container').getBoundingClientRect();
+                        
+                        let top = rect.top - containerRect.top + rect.height + 10;
+                        let left = rect.left - containerRect.left + (rect.width / 2) - 150; // Center tooltip
+                        
+                        tooltip.style.top = `${top}px`;
+                        tooltip.style.left = `${left}px`;
+                    });
+                    
+                    node.addEventListener('mouseleave', () => {
+                        tooltip.classList.remove('visible');
+                    });
+                    
+                    // Allow moving mouse over tooltip itself
+                    node.addEventListener('mousemove', (e) => {
+                         // Optional: could make tooltip follow mouse, but fixed below node is cleaner here
+                    });
+                }
+            });
+        }, 1500); // Give Mermaid time to render the SVG
+    </script>
+</body>
+</html>
